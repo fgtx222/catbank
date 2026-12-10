@@ -20,7 +20,7 @@
     <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
       <div>
         <h1 class="text-lg font-bold text-slate-900">🐾 毛孩存錢筒</h1>
-        <p class="text-xs text-slate-500">雙人月存打卡・收支與股票部位管理</p>
+        <p class="text-xs text-slate-500">寵物專屬儲蓄・共同日常開銷分帳管理</p>
       </div>
       <div class="flex items-center gap-2">
         <button onclick="exportData()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-3 py-1.5 rounded-lg transition">
@@ -39,10 +39,10 @@
 
   <main class="max-w-3xl mx-auto px-4 pt-4 space-y-5">
 
-    <!-- 帳冊設定列（僅單一帳冊時顯示，可直接改名與修改起始年） -->
+    <!-- 寵物帳冊設定列（僅單一寵物帳冊時顯示） -->
     <section id="bookSettingsBar" class="hidden bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2 text-sm">
-        <span class="font-semibold text-slate-700">帳冊名稱：</span>
+        <span class="font-semibold text-slate-700">寵物名稱：</span>
         <input id="editBookName" type="text" class="border border-slate-300 rounded-lg px-2.5 py-1 text-sm w-28 focus:outline-none focus:border-amber-500" />
       </div>
       <div class="flex items-center gap-2 text-sm">
@@ -54,54 +54,77 @@
       </div>
     </section>
 
-    <!-- 統整儀表板（剩餘多少 / 付出多少 / 現金與股票拆分） -->
-    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
+    <!-- 統整儀表板 -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
       <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold text-slate-700">📊 資產統整總表</h2>
+        <h2 class="text-sm font-bold text-slate-700">📊 帳冊統整總表</h2>
         <span id="summaryScopeBadge" class="text-xs bg-amber-100 text-amber-800 font-medium px-2.5 py-0.5 rounded-full">全部總覽</span>
       </div>
 
-      <!-- 主指標 3 欄 -->
-      <div class="grid grid-cols-3 gap-2.5 text-center">
-        <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3">
-          <div class="text-xs text-emerald-700 font-medium">累計已存</div>
-          <div id="statDeposited" class="text-base sm:text-lg font-bold text-emerald-800 mt-0.5">$0</div>
+      <!-- 寵物存錢筒區塊（全部總覽 & 單一寵物時顯示） -->
+      <div id="petSavingsDashboard" class="space-y-2.5">
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3">
+            <div class="text-xs text-emerald-700 font-medium">存錢筒已存</div>
+            <div id="statDeposited" class="text-base sm:text-lg font-bold text-emerald-800 mt-0.5">$0</div>
+          </div>
+          <div class="bg-rose-50 border border-rose-100 rounded-xl p-3">
+            <div class="text-xs text-rose-700 font-medium">存錢筒支出</div>
+            <div id="statPiggyExpense" class="text-base sm:text-lg font-bold text-rose-800 mt-0.5">$0</div>
+          </div>
+          <div class="bg-slate-900 text-white rounded-xl p-3">
+            <div class="text-xs text-slate-300 font-medium">存錢筒總資產</div>
+            <div id="statNetAsset" class="text-base sm:text-lg font-bold text-amber-400 mt-0.5">$0</div>
+          </div>
         </div>
-        <div class="bg-rose-50 border border-rose-100 rounded-xl p-3">
-          <div class="text-xs text-rose-700 font-medium">實際支出</div>
-          <div id="statExpense" class="text-base sm:text-lg font-bold text-rose-800 mt-0.5">$0</div>
-        </div>
-        <div class="bg-slate-900 text-white rounded-xl p-3">
-          <div class="text-xs text-slate-300 font-medium">目前總資產</div>
-          <div id="statNetAsset" class="text-base sm:text-lg font-bold text-amber-400 mt-0.5">$0</div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2.5 border border-slate-100">
+            <div>
+              <div class="text-xs text-slate-600 font-medium">💵 可用現金池</div>
+              <div class="text-[11px] text-slate-400">存錢筒總資產 − 股票</div>
+            </div>
+            <div id="statCash" class="text-sm sm:text-base font-bold text-slate-800">$0</div>
+          </div>
+          <div class="flex items-center justify-between bg-indigo-50/70 rounded-xl px-3 py-2.5 border border-indigo-100">
+            <div>
+              <div class="text-xs text-indigo-700 font-medium">📈 股票投資部位</div>
+              <div class="text-[11px] text-indigo-400">資金仍在存錢筒名下</div>
+            </div>
+            <div id="statStock" class="text-sm sm:text-base font-bold text-indigo-700">$0</div>
+          </div>
         </div>
       </div>
 
-      <!-- 總資產細分：現金 vs 股票部位 -->
-      <div class="grid grid-cols-2 gap-2.5 pt-1 border-t border-slate-100">
-        <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2.5">
+      <!-- 共同日常開銷儀表板（全部總覽 & 共同日常帳冊時顯示） -->
+      <div id="sharedExpenseDashboard" class="bg-orange-50/80 border border-orange-200/80 rounded-xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
           <div>
-            <div class="text-xs text-slate-500">💵 可用現金池</div>
-            <div class="text-[11px] text-slate-400">總資產 − 股票部位</div>
+            <div class="text-xs font-bold text-orange-800">🛍️ 共同日常開銷（夫妻自費帳冊）</div>
+            <div class="text-[11px] text-orange-600">罐頭、零食、貓砂等共用日用品（不扣毛孩存錢筒）</div>
           </div>
-          <div id="statCash" class="text-sm sm:text-base font-bold text-slate-800">$0</div>
+          <div id="statSharedTotal" class="text-lg font-bold text-orange-700">$0</div>
         </div>
-        <div class="flex items-center justify-between bg-indigo-50/70 rounded-xl px-3 py-2.5">
-          <div>
-            <div class="text-xs text-indigo-700 font-medium">📈 股票投資部位</div>
-            <div class="text-[11px] text-indigo-400">資金仍在毛孩名下</div>
+        <!-- 僅在「共同日常」專屬頁顯示年度與本月明細 -->
+        <div id="sharedSubStats" class="hidden grid grid-cols-2 gap-2 pt-2 border-t border-orange-200/60 text-xs">
+          <div class="bg-white/80 rounded-lg px-3 py-2 flex justify-between items-center">
+            <span class="text-slate-600">今年度累計</span>
+            <span id="statSharedYear" class="font-bold text-orange-700">$0</span>
           </div>
-          <div id="statStock" class="text-sm sm:text-base font-bold text-indigo-700">$0</div>
+          <div class="bg-white/80 rounded-lg px-3 py-2 flex justify-between items-center">
+            <span class="text-slate-600">本月累計</span>
+            <span id="statSharedMonth" class="font-bold text-orange-700">$0</span>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 雙人每月定存打卡區 -->
+    <!-- 雙人每月定存打卡區（僅寵物帳冊或全部總覽提示時顯示） -->
     <section id="depositSection" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-sm font-bold text-slate-800">🗓️ 雙人每月定存打卡</h2>
-          <p id="rateHint" class="text-xs text-slate-500 mt-0.5">2021 年起，每年每人遞增 $100</p>
+          <p id="rateHint" class="text-xs text-slate-500 mt-0.5">每年每人遞增 $100</p>
         </div>
         <div class="flex items-center gap-2">
           <label class="text-xs text-slate-500">檢視年份</label>
@@ -109,16 +132,14 @@
         </div>
       </div>
 
-      <!-- 總覽模式提示 -->
       <div id="allOverviewNotice" class="hidden text-xs bg-slate-100 text-slate-600 p-3 rounded-xl">
         目前為「全部總覽」模式，請點選上方單一毛孩帳冊進行每月雙人打卡。
       </div>
 
-      <!-- 12 個月雙人打卡網格 -->
       <div id="monthsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
     </section>
 
-    <!-- 功能切換頁籤：支出明細 vs 股票資金轉移 -->
+    <!-- 紀錄表區：支出明細 vs 股票資金轉移 -->
     <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
       <div class="flex border-b border-slate-200">
         <button id="tabBtnExpense" onclick="switchSubTab('expense')" class="flex-1 pb-2.5 text-sm font-bold border-b-2 border-amber-500 text-amber-600 transition">
@@ -129,31 +150,36 @@
         </button>
       </div>
 
-      <!-- 子頁籤 1：支出紀錄表 -->
+      <!-- 子頁籤 1：支出紀錄表（已拿掉付款來源，直接選帳冊即代表該帳冊付款） -->
       <div id="panelExpense" class="space-y-4">
         <form onsubmit="addExpense(event)" class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl">
-          <select id="expBookSelect" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"></select>
+          <select id="expBookSelect" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white font-semibold text-slate-700"></select>
           <input id="expDate" type="date" required class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
           <select id="expCategory" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
-            <option value="飼料/主食罐">飼料/主食罐</option>
-            <option value="貓砂/耗材">貓砂/耗材</option>
+            <option value="罐頭/主食">罐頭/主食</option>
+            <option value="零食/保健">零食/保健</option>
+            <option value="貓砂/日用品">貓砂/日用品</option>
             <option value="醫療/健檢">醫療/健檢</option>
-            <option value="零食/玩具">零食/玩具</option>
             <option value="其他支出">其他支出</option>
           </select>
-          <input id="expTitle" type="text" placeholder="用途說明（如：主食罐一箱）" required class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white col-span-2 sm:col-span-1" />
+          <input id="expTitle" type="text" placeholder="用途說明（如：主食罐24罐）" required class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white col-span-2 sm:col-span-1" />
           <div class="flex gap-1.5 col-span-2 sm:col-span-1">
             <input id="expAmount" type="number" min="1" placeholder="金額" required class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white w-full" />
-            <button type="submit" class="bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shrink-0">新增</button>
+            <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shrink-0">新增</button>
           </div>
         </form>
+
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <span id="expTableHint">顯示目前所選帳冊之支出明細</span>
+          <span id="filteredExpTotal" class="font-bold text-slate-700">列表小計：$0</span>
+        </div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="border-b border-slate-200 text-slate-500">
                 <th class="py-2 px-2">日期</th>
-                <th class="py-2 px-2">帳冊</th>
+                <th class="py-2 px-2">出帳帳冊</th>
                 <th class="py-2 px-2">分類</th>
                 <th class="py-2 px-2">用途</th>
                 <th class="py-2 px-2 text-right">金額</th>
@@ -168,7 +194,7 @@
       <!-- 子頁籤 2：股票資金轉移紀錄 -->
       <div id="panelInvest" class="hidden space-y-4">
         <div class="bg-indigo-50 text-indigo-800 text-xs p-3 rounded-xl leading-relaxed">
-          💡 <strong>記帳原則：</strong>把錢轉去買股票（如 0050、台積電）屬於「資產配置轉移」，<strong>不會扣除毛孩總資產</strong>，只會將資金從「可用現金池」移轉至「股票投資部位」。賣股領回時選擇「賣股轉回現金」即可。
+          💡 <strong>記帳原則：</strong>把毛孩存錢筒的錢轉去買股票屬於「資產配置轉移」，<strong>不會扣除毛孩總資產</strong>，只會將資金從「可用現金池」移轉至「股票投資部位」。
         </div>
 
         <form onsubmit="addInvestment(event)" class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl">
@@ -207,9 +233,9 @@
 
   <script>
     const STORAGE_KEY = 'pet_savings_v2_data';
+    const SHARED_BOOK_ID = 'shared_daily';
     const CURRENT_YEAR = new Date().getFullYear();
 
-    // 預設資料結構（妮妮起始年 2021，波波起始年 2026，皆可修改與新增）
     let state = {
       activeBookId: 'book_1',
       viewYear: CURRENT_YEAR,
@@ -217,11 +243,9 @@
         { id: 'book_1', name: '妮妮', startYear: 2021, baseAmount: 500, stepAmount: 100 },
         { id: 'book_2', name: '波波', startYear: 2026, baseAmount: 500, stepAmount: 100 }
       ],
-      // deposits[bookId][year][month] = { husband: bool, wife: bool }
       deposits: {},
       // expenses = [{ id, bookId, date, category, title, amount }]
       expenses: [],
-      // investments = [{ id, bookId, date, direction: 'to_stock'|'to_cash', note, amount }]
       investments: []
     };
 
@@ -231,6 +255,17 @@
         try {
           const parsed = JSON.parse(saved);
           state = { ...state, ...parsed };
+          // 自動遷移舊版 source === 'couple' 的紀錄至特殊共用帳冊
+          if (Array.isArray(state.expenses)) {
+            state.expenses = state.expenses.map(e => {
+              if (e.source === 'couple') {
+                const { source, ...rest } = e;
+                return { ...rest, bookId: SHARED_BOOK_ID };
+              }
+              const { source, ...rest } = e;
+              return rest;
+            });
+          }
         } catch (e) {
           console.error('讀取存檔失敗', e);
         }
@@ -244,27 +279,28 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    // 計算某帳冊在指定年份的「每人每月應存金額」
     function getPerPersonAmount(book, year) {
       const diff = Number(year) - Number(book.startYear);
       if (diff < 0) return 0;
       return Number(book.baseAmount) + diff * Number(book.stepAmount);
     }
 
-    // 切換帳冊
     function selectBook(bookId) {
       state.activeBookId = bookId;
-      if (bookId !== 'all') {
+      if (bookId !== 'all' && bookId !== SHARED_BOOK_ID) {
         const book = state.books.find(b => b.id === bookId);
         if (book && state.viewYear < book.startYear) {
           state.viewYear = book.startYear;
         }
       }
+      // 切換到共同日常帳冊時，強制切回支出紀錄頁籤
+      if (bookId === SHARED_BOOK_ID) {
+        switchSubTab('expense');
+      }
       saveState();
       renderAll();
     }
 
-    // 新增毛孩帳冊
     function addNewBook() {
       const name = prompt('請輸入毛孩名稱（例如：橘子）：');
       if (!name || !name.trim()) return;
@@ -284,14 +320,13 @@
       renderAll();
     }
 
-    // 儲存帳冊名稱與起始年修改
     function saveBookSettings() {
-      if (state.activeBookId === 'all') return;
+      if (state.activeBookId === 'all' || state.activeBookId === SHARED_BOOK_ID) return;
       const book = state.books.find(b => b.id === state.activeBookId);
       if (!book) return;
       const newName = document.getElementById('editBookName').value.trim();
       const newYear = parseInt(document.getElementById('editStartYear').value, 10);
-      if (!newName) return alert('帳冊名稱不能為空');
+      if (!newName) return alert('寵物名稱不能為空');
       if (isNaN(newYear) || newYear < 2000 || newYear > 2099) return alert('請輸入有效的年份（2000～2099）');
 
       book.name = newName;
@@ -303,17 +338,15 @@
       renderAll();
     }
 
-    // 切換檢視年份
     function changeViewYear(yr) {
       state.viewYear = parseInt(yr, 10);
       saveState();
       renderDepositGrid();
     }
 
-    // 雙人打卡切換（person: 'husband' | 'wife'）
     function toggleDeposit(month, person) {
       const bookId = state.activeBookId;
-      if (bookId === 'all') return;
+      if (bookId === 'all' || bookId === SHARED_BOOK_ID) return;
       const yr = state.viewYear;
       if (!state.deposits[bookId]) state.deposits[bookId] = {};
       if (!state.deposits[bookId][yr]) state.deposits[bookId][yr] = {};
@@ -326,7 +359,6 @@
       renderDepositGrid();
     }
 
-    // 新增支出
     function addExpense(e) {
       e.preventDefault();
       const bookId = document.getElementById('expBookSelect').value;
@@ -357,7 +389,6 @@
       renderAll();
     }
 
-    // 新增股票資金轉移
     function addInvestment(e) {
       e.preventDefault();
       const bookId = document.getElementById('invBookSelect').value;
@@ -388,8 +419,8 @@
       renderAll();
     }
 
-    // 切換子頁籤
     function switchSubTab(tab) {
+      if (state.activeBookId === SHARED_BOOK_ID && tab === 'invest') return;
       const isExp = tab === 'expense';
       document.getElementById('panelExpense').classList.toggle('hidden', !isExp);
       document.getElementById('panelInvest').classList.toggle('hidden', isExp);
@@ -402,9 +433,8 @@
         : 'flex-1 pb-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition';
     }
 
-    // 計算統計數字
     function calculateStats(targetBookId) {
-      const booksToCalc = targetBookId === 'all'
+      const booksToCalc = (targetBookId === 'all' || targetBookId === SHARED_BOOK_ID)
         ? state.books
         : state.books.filter(b => b.id === targetBookId);
 
@@ -423,25 +453,41 @@
         });
       });
 
-      const totalExpense = state.expenses
-        .filter(e => targetBookId === 'all' || e.bookId === targetBookId)
+      // 寵物存錢筒支出（排除共同日常帳冊）
+      const piggyExpense = state.expenses
+        .filter(e => e.bookId !== SHARED_BOOK_ID && (targetBookId === 'all' || e.bookId === targetBookId))
+        .reduce((sum, e) => sum + Number(e.amount), 0);
+
+      // 共同日常開銷（僅計算共同日常帳冊）
+      const sharedExpensesList = state.expenses.filter(e => e.bookId === SHARED_BOOK_ID);
+      const sharedTotal = sharedExpensesList.reduce((sum, e) => sum + Number(e.amount), 0);
+
+      const now = new Date();
+      const curYearPrefix = String(now.getFullYear());
+      const curMonthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+      const sharedYear = sharedExpensesList
+        .filter(e => e.date && e.date.startsWith(curYearPrefix))
+        .reduce((sum, e) => sum + Number(e.amount), 0);
+
+      const sharedMonth = sharedExpensesList
+        .filter(e => e.date && e.date.startsWith(curMonthPrefix))
         .reduce((sum, e) => sum + Number(e.amount), 0);
 
       const stockBalance = state.investments
         .filter(i => targetBookId === 'all' || i.bookId === targetBookId)
         .reduce((sum, i) => sum + (i.direction === 'to_stock' ? Number(i.amount) : -Number(i.amount)), 0);
 
-      const netAsset = totalDeposited - totalExpense;
+      const netAsset = totalDeposited - piggyExpense;
       const cashBalance = netAsset - stockBalance;
 
-      return { totalDeposited, totalExpense, netAsset, stockBalance, cashBalance };
+      return { totalDeposited, piggyExpense, netAsset, stockBalance, cashBalance, sharedTotal, sharedYear, sharedMonth };
     }
 
     function fmtCurrency(num) {
       return '$' + Math.round(num).toLocaleString('zh-TW');
     }
 
-    // 渲染所有畫面
     function renderAll() {
       renderTabs();
       renderBookSettings();
@@ -453,9 +499,14 @@
     function renderTabs() {
       const container = document.getElementById('bookTabs');
       const allActive = state.activeBookId === 'all';
+      const sharedActive = state.activeBookId === SHARED_BOOK_ID;
+
       let html = `
         <button onclick="selectBook('all')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${allActive ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
           全部總覽
+        </button>
+        <button onclick="selectBook('${SHARED_BOOK_ID}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${sharedActive ? 'bg-orange-500 text-white shadow-sm' : 'bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-100'}">
+          🛍️ 共同日常(自費)
         </button>
       `;
       state.books.forEach(b => {
@@ -468,26 +519,34 @@
       });
       html += `
         <button onclick="addNewBook()" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border border-dashed border-slate-300 text-slate-500 hover:border-amber-500 hover:text-amber-600 transition">
-          + 新增帳冊
+          + 新增寵物帳冊
         </button>
       `;
       container.innerHTML = html;
 
-      // 更新表單帳冊下拉選單
-      const optionsHtml = state.books.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      // 支出表單下拉選單（包含共同日常與所有寵物）
+      const expOptions = [
+        `<option value="${SHARED_BOOK_ID}">🛍️ 共同日常（夫妻自費）</option>`,
+        ...state.books.map(b => `<option value="${b.id}">🐱 ${b.name}（扣存錢筒）</option>`)
+      ].join('');
       const expSel = document.getElementById('expBookSelect');
-      const invSel = document.getElementById('invBookSelect');
-      expSel.innerHTML = optionsHtml;
-      invSel.innerHTML = optionsHtml;
+      expSel.innerHTML = expOptions;
       if (state.activeBookId !== 'all') {
         expSel.value = state.activeBookId;
+      }
+
+      // 股票表單下拉選單（僅限寵物存錢筒帳冊）
+      const invOptions = state.books.map(b => `<option value="${b.id}">🐱 ${b.name}</option>`).join('');
+      const invSel = document.getElementById('invBookSelect');
+      invSel.innerHTML = invOptions;
+      if (state.activeBookId !== 'all' && state.activeBookId !== SHARED_BOOK_ID) {
         invSel.value = state.activeBookId;
       }
     }
 
     function renderBookSettings() {
       const bar = document.getElementById('bookSettingsBar');
-      if (state.activeBookId === 'all') {
+      if (state.activeBookId === 'all' || state.activeBookId === SHARED_BOOK_ID) {
         bar.classList.add('hidden');
         return;
       }
@@ -500,20 +559,49 @@
 
     function renderSummary() {
       const stats = calculateStats(state.activeBookId);
+      const isAll = state.activeBookId === 'all';
+      const isShared = state.activeBookId === SHARED_BOOK_ID;
       const book = state.books.find(b => b.id === state.activeBookId);
-      document.getElementById('summaryScopeBadge').textContent = state.activeBookId === 'all' ? '全部帳冊合計' : `${book.name} 專屬帳冊`;
+
+      // 徽章文字
+      if (isAll) {
+        document.getElementById('summaryScopeBadge').textContent = '全部帳冊總覽';
+      } else if (isShared) {
+        document.getElementById('summaryScopeBadge').textContent = '特殊共用帳冊（不扣存錢筒）';
+      } else {
+        document.getElementById('summaryScopeBadge').textContent = `${book.name} 專屬存錢筒`;
+      }
+
+      // 顯示/隱藏區塊
+      document.getElementById('petSavingsDashboard').classList.toggle('hidden', isShared);
+      document.getElementById('sharedExpenseDashboard').classList.toggle('hidden', !isAll && !isShared);
+      document.getElementById('sharedSubStats').classList.toggle('hidden', !isShared);
+
+      // 填寫數字
       document.getElementById('statDeposited').textContent = fmtCurrency(stats.totalDeposited);
-      document.getElementById('statExpense').textContent = fmtCurrency(stats.totalExpense);
+      document.getElementById('statPiggyExpense').textContent = fmtCurrency(stats.piggyExpense);
       document.getElementById('statNetAsset').textContent = fmtCurrency(stats.netAsset);
       document.getElementById('statCash').textContent = fmtCurrency(stats.cashBalance);
       document.getElementById('statStock').textContent = fmtCurrency(stats.stockBalance);
+
+      document.getElementById('statSharedTotal').textContent = fmtCurrency(stats.sharedTotal);
+      document.getElementById('statSharedYear').textContent = fmtCurrency(stats.sharedYear);
+      document.getElementById('statSharedMonth').textContent = fmtCurrency(stats.sharedMonth);
     }
 
     function renderDepositGrid() {
+      const section = document.getElementById('depositSection');
       const notice = document.getElementById('allOverviewNotice');
       const grid = document.getElementById('monthsGrid');
       const yearSelect = document.getElementById('yearSelect');
       const rateHint = document.getElementById('rateHint');
+
+      // 共同日常帳冊不需要月存打卡
+      if (state.activeBookId === SHARED_BOOK_ID) {
+        section.classList.add('hidden');
+        return;
+      }
+      section.classList.remove('hidden');
 
       if (state.activeBookId === 'all') {
         notice.classList.remove('hidden');
@@ -568,24 +656,41 @@
     }
 
     function renderTables() {
-      const bookMap = Object.fromEntries(state.books.map(b => [b.id, b.name]));
+      const isShared = state.activeBookId === SHARED_BOOK_ID;
+      // 共同日常帳冊隱藏股票頁籤按鈕
+      document.getElementById('tabBtnInvest').classList.toggle('hidden', isShared);
+
+      const bookMap = {
+        [SHARED_BOOK_ID]: '共同日常(自費)',
+        ...Object.fromEntries(state.books.map(b => [b.id, b.name]))
+      };
 
       // 渲染支出表
       const filteredExp = state.expenses
         .filter(e => state.activeBookId === 'all' || e.bookId === state.activeBookId)
         .sort((a, b) => b.date.localeCompare(a.date));
 
+      const filteredSum = filteredExp.reduce((sum, e) => sum + Number(e.amount), 0);
+      document.getElementById('filteredExpTotal').textContent = `列表小計：${fmtCurrency(filteredSum)}`;
+
       document.getElementById('expenseTableBody').innerHTML = filteredExp.length
-        ? filteredExp.map(e => `
-            <tr class="hover:bg-slate-50">
-              <td class="py-2 px-2 text-slate-500 whitespace-nowrap">${e.date}</td>
-              <td class="py-2 px-2 font-medium text-slate-700 whitespace-nowrap">${bookMap[e.bookId] || '-'}</td>
-              <td class="py-2 px-2 whitespace-nowrap"><span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded">${e.category}</span></td>
-              <td class="py-2 px-2 text-slate-800">${e.title}</td>
-              <td class="py-2 px-2 text-right font-bold text-rose-600 whitespace-nowrap">-${fmtCurrency(e.amount)}</td>
-              <td class="py-2 px-2 text-center"><button onclick="deleteExpense('${e.id}')" class="text-slate-400 hover:text-rose-600">刪除</button></td>
-            </tr>
-          `).join('')
+        ? filteredExp.map(e => {
+            const isSharedItem = e.bookId === SHARED_BOOK_ID;
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2 px-2 text-slate-500 whitespace-nowrap">${e.date}</td>
+                <td class="py-2 px-2 whitespace-nowrap">
+                  <span class="px-2 py-0.5 rounded font-semibold ${isSharedItem ? 'bg-orange-100 text-orange-700' : 'bg-amber-100 text-amber-800'}">
+                    ${bookMap[e.bookId] || '-'}
+                  </span>
+                </td>
+                <td class="py-2 px-2 whitespace-nowrap"><span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded">${e.category}</span></td>
+                <td class="py-2 px-2 text-slate-800">${e.title}</td>
+                <td class="py-2 px-2 text-right font-bold ${isSharedItem ? 'text-orange-600' : 'text-rose-600'} whitespace-nowrap">${fmtCurrency(e.amount)}</td>
+                <td class="py-2 px-2 text-center"><button onclick="deleteExpense('${e.id}')" class="text-slate-400 hover:text-rose-600">刪除</button></td>
+              </tr>
+            `;
+          }).join('')
         : `<tr><td colspan="6" class="py-6 text-center text-slate-400">尚無支出紀錄</td></tr>`;
 
       // 渲染股票轉移表
@@ -616,7 +721,6 @@
         : `<tr><td colspan="6" class="py-6 text-center text-slate-400">尚無股票資金轉移紀錄</td></tr>`;
     }
 
-    // 匯出與還原 JSON
     function exportData() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -637,6 +741,7 @@
           if (!imported.books) throw new Error('格式不符');
           state = imported;
           saveState();
+          loadState();
           renderAll();
           alert('備份還原成功！');
         } catch (err) {
